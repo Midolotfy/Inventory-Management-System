@@ -11,4 +11,20 @@ def init_db():
 
     print("Database created successfully!")
 
-    
+
+def get_connection():
+    connection = sqlite3.connect("inventory.db")
+    return connection
+
+def get_all_products():
+    connection = get_connection()
+
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT * FROM products")
+
+    products = cursor.fetchall()
+
+    connection.close()
+
+    return products
