@@ -28,3 +28,16 @@ def get_all_products():
     connection.close()
 
     return products
+
+def add_product(name, category, price, quantity, min_stock):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        INSERT INTO products (name, category, price, quantity, min_stock)
+        VALUES (?, ?, ?, ?, ?)
+    """, (name, category, price, quantity, min_stock))
+
+    connection.commit()
+    connection.close()
+
