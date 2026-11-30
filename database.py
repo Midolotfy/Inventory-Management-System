@@ -55,4 +55,18 @@ def update_product(product_id, name, category, price, quantity, min_stock):
 
     connection.commit()
     connection.close()
-    
+
+
+
+
+def delete_product(product_id):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        DELETE FROM products
+        WHERE id = ?
+    """, (product_id,))
+
+    connection.commit()
+    connection.close()
