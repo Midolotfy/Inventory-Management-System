@@ -57,8 +57,6 @@ def update_product(product_id, name, category, price, quantity, min_stock):
     connection.close()
 
 
-
-
 def delete_product(product_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -87,3 +85,16 @@ def search_products(search_term):
 
     return products
 
+def get_low_stock_products():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT * FROM products
+        WHERE quantity <= min_stock
+    """)
+
+    products = cursor.fetchall()
+    connection.close()
+
+    return products
