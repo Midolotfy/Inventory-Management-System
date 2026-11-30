@@ -34,3 +34,15 @@ def edit_product_route(product_id):
 
     return render_template("edit_product.html", product=product)
 
+
+@app.route("/edit-product/<int:product_id>", methods=["POST"])
+def update_product_route(product_id):
+    name = request.form["name"]
+    category = request.form["category"]
+    price = request.form["price"]
+    quantity = request.form["quantity"]
+    min_stock = request.form["min_stock"]
+
+    update_product(product_id, name, category, price, quantity, min_stock)
+
+    return redirect("/")
