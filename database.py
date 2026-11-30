@@ -98,3 +98,17 @@ def get_low_stock_products():
     connection.close()
 
     return products
+
+def get_product_by_id(product_id):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT * FROM products
+        WHERE id = ?
+    """, (product_id,))
+
+    product = cursor.fetchone()
+    connection.close()
+
+    return product
