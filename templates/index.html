@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -38,6 +37,7 @@
             <th>Price</th>
             <th>Quantity</th>
             <th>Minimum Stock</th>
+            <th>Action</th>
         </tr>
 
         {% for product in products %}
@@ -48,6 +48,12 @@
             <td>{{ product[3] }}</td>
             <td>{{ product[4] }}</td>
             <td>{{ product[5] }}</td>
+
+            <td>
+            <form action="/delete-product/{{ product[0] }}" method="POST">
+            <button type="submit">Delete</button>
+            </form>
+            </td>
         </tr>
         {% endfor %}
 
