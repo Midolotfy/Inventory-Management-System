@@ -112,3 +112,20 @@ def get_product_by_id(product_id):
     connection.close()
 
     return product
+
+def get_inventory_summary():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT
+            COUNT(*),
+            COALESCE(SUM(quantity), 0),
+            COALESCE(SUM(price * quantity), 0)
+        FROM products
+    """)
+
+    summary = cursor.fetchone()
+    connection.close()
+
+    return summary
