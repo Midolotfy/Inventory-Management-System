@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect
-from database import get_all_products, add_product, delete_product
+from database import get_all_products, add_product, delete_product , get_product_by_id , update_product
 
 app = Flask(__name__)
 
@@ -24,3 +24,13 @@ def add_product_route():
 def delete_product_route(product_id):
     delete_product(product_id)
     return redirect("/")
+
+@app.route("/edit-product/<int:product_id>")
+def edit_product_route(product_id):
+    product = get_product_by_id(product_id)
+
+    if product is None:
+        return "Product not found", 404
+
+    return render_template("edit_product.html", product=product)
+
