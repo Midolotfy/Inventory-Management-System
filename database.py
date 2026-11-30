@@ -70,3 +70,20 @@ def delete_product(product_id):
 
     connection.commit()
     connection.close()
+
+
+def search_products(search_term):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT * FROM products
+        WHERE name LIKE ? OR category LIKE ?
+    """, ('%' + search_term + '%', '%' + search_term + '%'))
+
+    products = cursor.fetchall()
+
+    connection.close()
+
+    return products
+
