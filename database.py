@@ -44,11 +44,15 @@ def add_product(name, category, price, quantity, min_stock):
     connection.close()
 
 def update_product(product_id, name, category, price, quantity, min_stock):
-    cursor.excecute("""
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
         UPDATE products
         SET name = ?, category = ?, price = ?, quantity = ?, min_stock = ?
         WHERE id = ?
-        """, (name, category, price, quanitiy, min_stock, product_id))
-connection.commit()
-connection.close()
+    """, (name, category, price, quantity, min_stock, product_id))
+
+    connection.commit()
+    connection.close()
     
