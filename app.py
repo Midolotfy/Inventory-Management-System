@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect
-from database import get_all_products, add_product
+from database import get_all_products, add_product, delete_product
 
 app = Flask(__name__)
 
@@ -18,4 +18,9 @@ def add_product_route():
 
     add_product(name, category, price, quantity, min_stock)
 
+    return redirect("/")
+
+@app.route("/delete-product/<int:product_id>", methods=["POST"])
+def delete_product_route(product_id):
+    delete_product(product_id)
     return redirect("/")
