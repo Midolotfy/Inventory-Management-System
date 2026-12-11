@@ -7,7 +7,8 @@ from database import (
     add_product,
     delete_product,
     get_product_by_id,
-    update_product
+    update_product,
+    search_products
 )
 
 app = Flask(__name__)
@@ -17,8 +18,14 @@ migrate_database()
 
 @app.route("/")
 def home():
-    products = get_all_products()
-    return render_template("index.html", products=products)
+    search_term = request.args.get("search", "")
+
+    if search_term:
+        products = search_products(search_term)
+    else:
+        products = get_all_products()
+
+    return render_template("index.html", products=products, search_term=search_term)
 
 @app.route("/add-product", methods=["POST"])
 def add_product_route():
@@ -65,3 +72,4 @@ def update_product_route(product_id):
     update_product(product_id, sku, name, category, price, quantity, min_stock)
 
     return redirect("/")
+
