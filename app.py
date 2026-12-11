@@ -1,7 +1,19 @@
-from flask import Flask, render_template, request, redirect
-from database import get_all_products, add_product, delete_product , get_product_by_id , update_product
+import sqlite3
+from flask import Flask, render_template, request, redirect, flash 
+from database import (
+    init_db,
+    migrate_database,
+    get_all_products,
+    add_product,
+    delete_product,
+    get_product_by_id,
+    update_product
+)
 
 app = Flask(__name__)
+app.secret_key = "inventory-secret-key"
+init_db()
+migrate_database()
 
 @app.route("/")
 def home():
@@ -10,13 +22,19 @@ def home():
 
 @app.route("/add-product", methods=["POST"])
 def add_product_route():
+    sku = request.form["sku"]
     name = request.form["name"]
     category = request.form["category"]
     price = request.form["price"]
     quantity = request.form["quantity"]
     min_stock = request.form["min_stock"]
 
-    add_product(name, category, price, quantity, min_stock)
+    try:
+        add_product(sku, name, category, price, quantity, min_stock)
+        flash("Product added successfully!", "success")
+
+    except sqlite3.IntegrityError:
+        flash("This SKU already exists. Please use a different SKU.", "error")
 
     return redirect("/")
 
@@ -37,12 +55,13 @@ def edit_product_route(product_id):
 
 @app.route("/edit-product/<int:product_id>", methods=["POST"])
 def update_product_route(product_id):
+    sku = request.form["sku"]
     name = request.form["name"]
     category = request.form["category"]
     price = request.form["price"]
     quantity = request.form["quantity"]
     min_stock = request.form["min_stock"]
 
-    update_product(product_id, name, category, price, quantity, min_stock)
+    update_product(product_id, sku, name, category, price, quantity, min_stock)
 
     return redirect("/")

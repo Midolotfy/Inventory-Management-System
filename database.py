@@ -21,7 +21,10 @@ def get_all_products():
 
     cursor = connection.cursor()
 
-    cursor.execute("SELECT * FROM products")
+    cursor.execute("""
+    SELECT id, sku, name, category, price, quantity, min_stock
+    FROM products
+""")
 
     products = cursor.fetchall()
 
@@ -29,29 +32,35 @@ def get_all_products():
 
     return products
 
-def add_product(name, category, price, quantity, min_stock):
+def add_product(sku, name, category, price, quantity, min_stock):
     connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute("""
-        INSERT INTO products (name, category, price, quantity, min_stock)
-        VALUES (?, ?, ?, ?, ?)
-    """, (name, category, price, quantity, min_stock))
+    try:
+        cursor = connection.cursor()
 
-    connection.commit()
+        cursor.execute("""
+            INSERT INTO products (sku, name, category, price, quantity, min_stock)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (sku, name, category, price, quantity, min_stock))
 
+        connection.commit()
 
-    connection.close()
+    except sqlite3.IntegrityError:
+        connection.rollback()
+        raise
 
-def update_product(product_id, name, category, price, quantity, min_stock):
+    finally:
+        connection.close()
+
+def update_product(product_id, sku, name, category, price, quantity, min_stock):
     connection = get_connection()
     cursor = connection.cursor()
 
     cursor.execute("""
         UPDATE products
-        SET name = ?, category = ?, price = ?, quantity = ?, min_stock = ?
+        SET sku = ?, name = ?, category = ?, price = ?, quantity = ?, min_stock = ?
         WHERE id = ?
-    """, (name, category, price, quantity, min_stock, product_id))
+    """, (sku, name, category, price, quantity, min_stock, product_id))
 
     connection.commit()
     connection.close()
@@ -75,7 +84,7 @@ def search_products(search_term):
     cursor = connection.cursor()
 
     cursor.execute("""
-        SELECT * FROM products
+        SELECT id, sku, name, category, price, quantity, min_stock
         WHERE name LIKE ? OR category LIKE ?
     """, ('%' + search_term + '%', '%' + search_term + '%'))
 
@@ -90,7 +99,7 @@ def get_low_stock_products():
     cursor = connection.cursor()
 
     cursor.execute("""
-        SELECT * FROM products
+        SELECT id, sku, name, category, price, quantity, min_stock
         WHERE quantity <= min_stock
     """)
 
@@ -104,7 +113,8 @@ def get_product_by_id(product_id):
     cursor = connection.cursor()
 
     cursor.execute("""
-        SELECT * FROM products
+        SELECT id, sku, name, category, price, quantity, min_stock
+        FROM products
         WHERE id = ?
     """, (product_id,))
 
@@ -129,3 +139,37 @@ def get_inventory_summary():
     connection.close()
 
     return summary
+
+def migrate_database():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("PRAGMA table_info(products)")
+    columns = [column[1] for column in cursor.fetchall()]
+
+    if "sku" not in columns:
+        cursor.execute("""
+            ALTER TABLE products
+            ADD COLUMN sku TEXT NOT NULL DEFAULT ''
+        """)
+
+        cursor.execute("SELECT id FROM products")
+
+        products = cursor.fetchall()
+
+        for product in products:
+            sku = f"LEGACY-{product[0]:04d}"
+
+            cursor.execute("""
+                UPDATE products
+                SET sku = ?
+                WHERE id = ?
+            """, (sku, product[0]))
+
+    cursor.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_products_sku
+        ON products(sku)
+    """)
+
+    connection.commit()
+    connection.close()
