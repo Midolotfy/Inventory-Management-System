@@ -85,11 +85,15 @@ def search_products(search_term):
 
     cursor.execute("""
         SELECT id, sku, name, category, price, quantity, min_stock
-        WHERE name LIKE ? OR category LIKE ?
-    """, ('%' + search_term + '%', '%' + search_term + '%'))
+        FROM products
+        WHERE sku LIKE ? OR name LIKE ? OR category LIKE ?
+    """, (
+        '%' + search_term + '%',
+        '%' + search_term + '%',
+        '%' + search_term + '%'
+    ))
 
     products = cursor.fetchall()
-
     connection.close()
 
     return products
