@@ -11,7 +11,8 @@ from database import (
     search_products,
     get_low_stock_products,
     get_all_categories,
-    filter_products_by_category
+    filter_products_by_category,
+    sell_product
 )
 
 app = Flask(__name__)
@@ -56,6 +57,34 @@ def add_product_route():
 
     except sqlite3.IntegrityError:
         flash("This SKU already exists. Please use a different SKU.", "error")
+
+    return redirect("/")
+
+@app.route("/sell-product", methods=["POST"])
+def sell_product_route():
+    sku = request.form["sku"].strip()
+    quantity = request.form["quantity"]
+
+    try:
+        quantity = int(quantity)
+
+        if quantity <= 0:
+            flash("Quantity must be greater than zero.", "error")
+            return redirect("/")
+
+        result = sell_product(sku, quantity)
+
+        if result == "success":
+            flash("Sale completed successfully!", "success")
+
+        elif result == "not_found":
+            flash("Product SKU not found.", "error")
+
+        elif result == "insufficient_stock":
+            flash("Not enough stock available.", "error")
+
+    except ValueError:
+        flash("Please enter a valid quantity.", "error")
 
     return redirect("/")
 
