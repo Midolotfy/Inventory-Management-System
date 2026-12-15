@@ -8,6 +8,25 @@
 <body>
 
     <h1>Inventory Management System</h1>
+    <h2>Sell by SKU</h2>
+
+<form method="POST" action="/sell-product">
+    <input
+        type="text"
+        name="sku"
+        placeholder="Enter or scan product SKU"
+        required
+    >
+    <input
+        type="number"
+        name="quantity"
+        placeholder="Quantity"
+        min="1"
+        required
+    >
+
+    <button type="submit">Sell</button>
+</form>
     <a href="/low-stock">View low-stock products</a>
     <form method="GET" action="/">
     <input

@@ -209,3 +209,36 @@ def filter_products_by_category(category):
     connection.close()
 
     return products
+
+def sell_product(sku, quantity):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT quantity
+        FROM products
+        WHERE sku = ?
+    """, (sku,))
+
+    product = cursor.fetchone()
+
+    if product is None:
+        connection.close()
+        return "not_found"
+
+    current_quantity = product[0]
+
+    if quantity > current_quantity:
+        connection.close()
+        return "insufficient_stock"
+
+    cursor.execute("""
+        UPDATE products
+        SET quantity = quantity - ?
+        WHERE sku = ?
+    """, (quantity, sku))
+
+    connection.commit()
+    connection.close()
+
+    return "success"
