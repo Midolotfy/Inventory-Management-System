@@ -8,7 +8,8 @@ from database import (
     delete_product,
     get_product_by_id,
     update_product,
-    search_products
+    search_products,
+    get_low_stock_products
 )
 
 app = Flask(__name__)
@@ -73,3 +74,9 @@ def update_product_route(product_id):
 
     return redirect("/")
 
+
+
+@app.route("/low-stock")
+def low_stock_route():
+    products = get_low_stock_products()
+    return render_template("low_stock.html", products=products)
