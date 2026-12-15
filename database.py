@@ -179,3 +179,33 @@ def migrate_database():
 
     connection.commit()
     connection.close()
+
+def get_all_categories():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT DISTINCT category
+        FROM products
+        ORDER BY category
+    """)
+
+    categories = cursor.fetchall()
+    connection.close()
+
+    return categories
+
+def filter_products_by_category(category):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT id, sku, name, category, price, quantity, min_stock
+        FROM products
+        WHERE category = ?
+    """, (category,))
+
+    products = cursor.fetchall()
+    connection.close()
+
+    return products

@@ -9,7 +9,9 @@ from database import (
     get_product_by_id,
     update_product,
     search_products,
-    get_low_stock_products
+    get_low_stock_products,
+    get_all_categories,
+    filter_products_by_category
 )
 
 app = Flask(__name__)
@@ -20,13 +22,24 @@ migrate_database()
 @app.route("/")
 def home():
     search_term = request.args.get("search", "")
+    selected_category = request.args.get("category", "")
 
-    if search_term:
+    if selected_category:
+        products = filter_products_by_category(selected_category)
+    elif search_term:
         products = search_products(search_term)
     else:
         products = get_all_products()
 
-    return render_template("index.html", products=products, search_term=search_term)
+    categories = get_all_categories()
+
+    return render_template(
+        "index.html",
+        products=products,
+        search_term=search_term,
+        categories=categories,
+        selected_category=selected_category
+    )
 
 @app.route("/add-product", methods=["POST"])
 def add_product_route():
