@@ -104,7 +104,9 @@ def get_low_stock_products():
 
     cursor.execute("""
         SELECT id, sku, name, category, price, quantity, min_stock
+        FROM products
         WHERE quantity <= min_stock
+        ORDER BY quantity ASC
     """)
 
     products = cursor.fetchall()

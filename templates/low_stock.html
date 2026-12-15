@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Low Stock Products</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1>Low Stock Products</h1>
+    <a href="/">Back to all products</a>
+
+    {% if products %}
+        <p class="warning">
+            Warning: {{ products|length }} product(s) are at or below their minimum stock level.
+        </p>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Quantity</th>
+                <th>Minimum Stock</th>
+                <th>Status</th>
+            </tr>
+
+            {% for product in products %}
+            <tr class="low-stock-row">
+                <td>{{ product[2] }}</td>
+                <td>{{ product[5] }}</td>
+                <td>{{ product[6] }}</td>
+                <td>
+                    {% if product[5] == 0 %}
+                        Out of stock
+                    {% else %}
+                        Low stock
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p class="success">All products are above their minimum stock level.</p>
+    {% endif %}
+
+</body>
+</html>
