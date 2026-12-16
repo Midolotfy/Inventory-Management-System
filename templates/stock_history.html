@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Stock Movement History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1>Stock Movement History</h1>
+
+    <a href="/">Back to Inventory</a>
+
+    {% if movements %}
+
+    <table>
+
+        <tr>
+            <th>ID</th>
+            <th>SKU</th>
+            <th>Product Name</th>
+            <th>Quantity Changed</th>
+            <th>Movement Type</th>
+            <th>Date & Time</th>
+        </tr>
+
+        {% for movement in movements %}
+
+        <tr>
+
+            <td>{{ movement[0] }}</td>
+
+            <td>{{ movement[1] }}</td>
+
+            <td>{{ movement[2] }}</td>
+
+            <td>
+                {% if movement[4] == "Stock Increase" %}
+                    +{{ movement[3] }}
+                {% else %}
+                    -{{ movement[3] }}
+                {% endif %}
+            </td>
+
+            <td>{{ movement[4] }}</td>
+
+            <td>{{ movement[5] }}</td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+        <p>No stock movements recorded yet.</p>
+
+    {% endif %}
+
+</body>
+
+</html>
