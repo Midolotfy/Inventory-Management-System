@@ -8,6 +8,26 @@
 <body>
 
     <h1>Inventory Management System</h1>
+
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <p>Products</p>
+            <h2>{{ inventory_summary[0] }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Units in stock</p>
+            <h2>{{ inventory_summary[1] }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Inventory value</p>
+            <h2>{{ "%.2f"|format(inventory_summary[2]) }} EGP</h2>
+        </div>
+
+    </div>
+
     <h2>Sell by SKU</h2>
 
 <form method="POST" action="/sell-product">
