@@ -12,7 +12,8 @@ from database import (
     get_low_stock_products,
     get_all_categories,
     filter_products_by_category,
-    sell_product
+    sell_product,
+    get_inventory_summary
 )
 
 app = Flask(__name__)
@@ -34,12 +35,15 @@ def home():
 
     categories = get_all_categories()
 
+    inventory_summary = get_inventory_summary()
+
     return render_template(
         "index.html",
         products=products,
         search_term=search_term,
         categories=categories,
-        selected_category=selected_category
+        selected_category=selected_category,
+        inventory_summary=inventory_summary
     )
 
 @app.route("/add-product", methods=["POST"])
