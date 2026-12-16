@@ -13,7 +13,8 @@ from database import (
     get_all_categories,
     filter_products_by_category,
     sell_product,
-    get_inventory_summary
+    get_inventory_summary,
+    get_stock_movements
 )
 
 app = Flask(__name__)
@@ -126,3 +127,12 @@ def update_product_route(product_id):
 def low_stock_route():
     products = get_low_stock_products()
     return render_template("low_stock.html", products=products)
+
+@app.route("/stock-history")
+def stock_history_route():
+    movements = get_stock_movements()
+
+    return render_template(
+        "stock_history.html",
+        movements=movements
+    )

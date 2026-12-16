@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 
 def init_db():
     connection = sqlite3.connect("inventory.db")
@@ -38,14 +39,36 @@ def add_product(sku, name, category, price, quantity, min_stock):
     try:
         cursor = connection.cursor()
 
+        quantity = int(quantity)
+
         cursor.execute("""
-            INSERT INTO products (sku, name, category, price, quantity, min_stock)
+            INSERT INTO products (
+                sku, name, category, price, quantity, min_stock
+            )
             VALUES (?, ?, ?, ?, ?, ?)
         """, (sku, name, category, price, quantity, min_stock))
 
+        if quantity > 0:
+            cursor.execute("""
+                INSERT INTO stock_movements (
+                    sku,
+                    product_name,
+                    quantity_changed,
+                    movement_type,
+                    movement_date
+                )
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                sku,
+                name,
+                quantity,
+                "Stock Increase",
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            ))
+
         connection.commit()
 
-    except sqlite3.IntegrityError:
+    except Exception:
         connection.rollback()
         raise
 
@@ -54,16 +77,72 @@ def add_product(sku, name, category, price, quantity, min_stock):
 
 def update_product(product_id, sku, name, category, price, quantity, min_stock):
     connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute("""
-        UPDATE products
-        SET sku = ?, name = ?, category = ?, price = ?, quantity = ?, min_stock = ?
-        WHERE id = ?
-    """, (sku, name, category, price, quantity, min_stock, product_id))
+    try:
+        cursor = connection.cursor()
 
-    connection.commit()
-    connection.close()
+        cursor.execute("""
+            SELECT quantity
+            FROM products
+            WHERE id = ?
+        """, (product_id,))
+
+        old_product = cursor.fetchone()
+
+        if old_product is None:
+            return
+
+        old_quantity = old_product[0]
+        new_quantity = int(quantity)
+
+        cursor.execute("""
+            UPDATE products
+            SET sku = ?, name = ?, category = ?,
+                price = ?, quantity = ?, min_stock = ?
+            WHERE id = ?
+        """, (
+            sku, name, category, price,
+            new_quantity, min_stock, product_id
+        ))
+
+        if new_quantity > old_quantity:
+            movement_type = "Stock Increase"
+            quantity_changed = new_quantity - old_quantity
+
+        elif new_quantity < old_quantity:
+            movement_type = "Stock Decrease"
+            quantity_changed = old_quantity - new_quantity
+
+        else:
+            movement_type = None
+            quantity_changed = 0
+
+        if movement_type:
+            cursor.execute("""
+                INSERT INTO stock_movements (
+                    sku,
+                    product_name,
+                    quantity_changed,
+                    movement_type,
+                    movement_date
+                )
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                sku,
+                name,
+                quantity_changed,
+                movement_type,
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            ))
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
 
 
 def delete_product(product_id):
@@ -176,7 +255,22 @@ def migrate_database():
         CREATE UNIQUE INDEX IF NOT EXISTS idx_products_sku
         ON products(sku)
     """)
-
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS stock_movements (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sku TEXT NOT NULL,
+            product_name TEXT NOT NULL,
+            quantity_changed INTEGER NOT NULL,
+            movement_type TEXT NOT NULL CHECK (
+                movement_type IN (
+                    'Sale',
+                    'Stock Increase',
+                    'Stock Decrease'
+                )
+            ),
+            movement_date TEXT NOT NULL
+        )
+    """)
     connection.commit()
     connection.close()
 
@@ -212,33 +306,79 @@ def filter_products_by_category(category):
 
 def sell_product(sku, quantity):
     connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT name, quantity
+            FROM products
+            WHERE sku = ?
+        """, (sku,))
+
+        product = cursor.fetchone()
+
+        if product is None:
+            return "not_found"
+
+        product_name = product[0]
+        current_quantity = product[1]
+
+        if quantity > current_quantity:
+            return "insufficient_stock"
+
+        cursor.execute("""
+            UPDATE products
+            SET quantity = quantity - ?
+            WHERE sku = ?
+        """, (quantity, sku))
+
+        cursor.execute("""
+            INSERT INTO stock_movements (
+                sku,
+                product_name,
+                quantity_changed,
+                movement_type,
+                movement_date
+            )
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            sku,
+            product_name,
+            quantity,
+            "Sale",
+            datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        ))
+
+        connection.commit()
+
+        return "success"
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+def get_stock_movements():
+    connection = get_connection()
     cursor = connection.cursor()
 
     cursor.execute("""
-        SELECT quantity
-        FROM products
-        WHERE sku = ?
-    """, (sku,))
+        SELECT
+            id,
+            sku,
+            product_name,
+            quantity_changed,
+            movement_type,
+            movement_date
+        FROM stock_movements
+        ORDER BY id DESC
+    """)
 
-    product = cursor.fetchone()
+    movements = cursor.fetchall()
 
-    if product is None:
-        connection.close()
-        return "not_found"
-
-    current_quantity = product[0]
-
-    if quantity > current_quantity:
-        connection.close()
-        return "insufficient_stock"
-
-    cursor.execute("""
-        UPDATE products
-        SET quantity = quantity - ?
-        WHERE sku = ?
-    """, (quantity, sku))
-
-    connection.commit()
     connection.close()
 
-    return "success"
+    return movements
