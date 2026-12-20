@@ -13,11 +13,29 @@ def init_db():
     print("Database created successfully!")
 
 
+# Allowed sort options for the products list.
+# Only these values can go into ORDER BY, so the user can't inject SQL.
+SORT_OPTIONS = {
+    "name_asc": "name COLLATE NOCASE ASC",
+    "name_desc": "name COLLATE NOCASE DESC",
+    "price_asc": "price ASC",
+    "price_desc": "price DESC",
+    "quantity_asc": "quantity ASC",
+    "quantity_desc": "quantity DESC",
+    "sku_asc": "sku ASC",
+}
+
+
+def get_order_by(sort_option):
+    # Unknown or empty sort options fall back to the default order (by id)
+    return SORT_OPTIONS.get(sort_option, "id ASC")
+
+
 def get_connection():
     connection = sqlite3.connect("inventory.db")
     return connection
 
-def get_all_products():
+def get_all_products(sort_option=""):
     connection = get_connection()
 
     cursor = connection.cursor()
@@ -25,7 +43,7 @@ def get_all_products():
     cursor.execute("""
     SELECT id, sku, name, category, price, quantity, min_stock
     FROM products
-""")
+    ORDER BY """ + get_order_by(sort_option))
 
     products = cursor.fetchall()
 
@@ -158,7 +176,7 @@ def delete_product(product_id):
     connection.close()
 
 
-def search_products(search_term):
+def search_products(search_term, sort_option=""):
     connection = get_connection()
     cursor = connection.cursor()
 
@@ -166,7 +184,7 @@ def search_products(search_term):
         SELECT id, sku, name, category, price, quantity, min_stock
         FROM products
         WHERE sku LIKE ? OR name LIKE ? OR category LIKE ?
-    """, (
+        ORDER BY """ + get_order_by(sort_option), (
         '%' + search_term + '%',
         '%' + search_term + '%',
         '%' + search_term + '%'
@@ -289,7 +307,7 @@ def get_all_categories():
 
     return categories
 
-def filter_products_by_category(category):
+def filter_products_by_category(category, sort_option=""):
     connection = get_connection()
     cursor = connection.cursor()
 
@@ -297,7 +315,7 @@ def filter_products_by_category(category):
         SELECT id, sku, name, category, price, quantity, min_stock
         FROM products
         WHERE category = ?
-    """, (category,))
+        ORDER BY """ + get_order_by(sort_option), (category,))
 
     products = cursor.fetchall()
     connection.close()
