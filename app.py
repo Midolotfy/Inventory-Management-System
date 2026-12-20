@@ -26,13 +26,14 @@ migrate_database()
 def home():
     search_term = request.args.get("search", "")
     selected_category = request.args.get("category", "")
+    selected_sort = request.args.get("sort", "")
 
     if selected_category:
-        products = filter_products_by_category(selected_category)
+        products = filter_products_by_category(selected_category, selected_sort)
     elif search_term:
-        products = search_products(search_term)
+        products = search_products(search_term, selected_sort)
     else:
-        products = get_all_products()
+        products = get_all_products(selected_sort)
 
     categories = get_all_categories()
 
@@ -44,6 +45,7 @@ def home():
         search_term=search_term,
         categories=categories,
         selected_category=selected_category,
+        selected_sort=selected_sort,
         inventory_summary=inventory_summary
     )
 
