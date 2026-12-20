@@ -68,6 +68,17 @@
         {% endfor %}
     </select>
 
+    <select name="sort">
+        <option value="">Sort by: Default</option>
+        <option value="name_asc" {% if selected_sort == "name_asc" %}selected{% endif %}>Name (A-Z)</option>
+        <option value="name_desc" {% if selected_sort == "name_desc" %}selected{% endif %}>Name (Z-A)</option>
+        <option value="price_asc" {% if selected_sort == "price_asc" %}selected{% endif %}>Price (Low to High)</option>
+        <option value="price_desc" {% if selected_sort == "price_desc" %}selected{% endif %}>Price (High to Low)</option>
+        <option value="quantity_asc" {% if selected_sort == "quantity_asc" %}selected{% endif %}>Quantity (Low to High)</option>
+        <option value="quantity_desc" {% if selected_sort == "quantity_desc" %}selected{% endif %}>Quantity (High to Low)</option>
+        <option value="sku_asc" {% if selected_sort == "sku_asc" %}selected{% endif %}>SKU</option>
+    </select>
+
     <button type="submit">Search</button>
     </form>
     {% with messages = get_flashed_messages(with_categories=true) %}
