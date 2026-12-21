@@ -11,7 +11,7 @@ def test_data_is_kept_after_restart(products):
 
 def test_old_database_gets_sku():
     # old version of the products table without the sku column
-    connection = sqlite3.connect("inventory.db")
+    connection = sqlite3.connect(database.DATABASE)
     connection.execute("DROP TABLE products")
     connection.execute("""
         CREATE TABLE products (

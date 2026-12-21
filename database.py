@@ -1,12 +1,18 @@
 
+import os
 import sqlite3
 from datetime import datetime
 
+# Full paths, so the app works no matter where it is started from
+PROJECT_FOLDER = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.path.join(PROJECT_FOLDER, "inventory.db")
+SCHEMA = os.path.join(PROJECT_FOLDER, "schema.sql")
+
 
 def init_db():
-    connection = sqlite3.connect("inventory.db")
+    connection = sqlite3.connect(DATABASE)
 
-    with open("schema.sql", "r") as file:
+    with open(SCHEMA, "r") as file:
         sql_script = file.read()
 
     connection.executescript(sql_script)
@@ -34,7 +40,7 @@ def get_order_by(sort_option):
 
 
 def get_connection():
-    connection = sqlite3.connect("inventory.db")
+    connection = sqlite3.connect(DATABASE)
     return connection
 
 
