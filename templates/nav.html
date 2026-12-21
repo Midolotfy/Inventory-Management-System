@@ -1,0 +1,6 @@
+<nav>
+    <strong>Inventory Management System</strong>
+    <a href="/" {% if request.path == "/" %}class="active"{% endif %}>Dashboard</a>
+    <a href="/low-stock" {% if request.path == "/low-stock" %}class="active"{% endif %}>Low Stock</a>
+    <a href="/stock-history" {% if request.path == "/stock-history" %}class="active"{% endif %}>Stock History</a>
+</nav>
