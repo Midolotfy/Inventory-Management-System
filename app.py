@@ -73,8 +73,17 @@ def add_product_route():
         add_product(sku, name, category, price, quantity, min_stock)
         flash("Product added successfully!", "success")
 
-    except sqlite3.IntegrityError:
+    except sqlite3.IntegrityError as error:
+        error_message = str(error)
+
+    if "UNIQUE constraint failed: products.sku" in error_message:
         flash("This SKU already exists. Please use a different SKU.", "error")
+
+    elif "CHECK constraint failed" in error_message:
+        flash("Invalid product details. Price, quantity, and minimum stock must be zero or greater.", "error")
+
+    else:
+        flash("Could not add product. Please check the product details.", "error")
 
     return redirect("/")
 
