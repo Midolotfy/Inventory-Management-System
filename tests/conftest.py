@@ -1,6 +1,3 @@
-import os
-import shutil
-
 import pytest
 
 import database
@@ -9,9 +6,7 @@ import database
 # use a temporary database so the real inventory.db is not changed
 @pytest.fixture(autouse=True)
 def temp_database(tmp_path, monkeypatch):
-    schema = os.path.join(os.path.dirname(database.__file__), "schema.sql")
-    shutil.copy(schema, tmp_path)
-    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(database, "DATABASE", str(tmp_path / "inventory.db"))
     database.init_db()
     database.migrate_database()
 

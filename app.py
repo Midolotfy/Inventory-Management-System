@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from flask import Flask, render_template, request, redirect, flash
 from database import (
@@ -19,7 +20,8 @@ from database import (
 )
 
 app = Flask(__name__)
-app.secret_key = "inventory-secret-key"
+# The real key is set on the server, this one is only for local use
+app.secret_key = os.environ.get("SECRET_KEY", "local-dev-key")
 init_db()
 migrate_database()
 
