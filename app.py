@@ -1,6 +1,8 @@
 import os
 import sqlite3
-from flask import Flask, render_template, request, redirect, flash
+import csv
+import io
+from flask import Flask, render_template, request, redirect, flash, Response
 from database import (
     init_db,
     migrate_database,
@@ -191,5 +193,31 @@ def stock_history_route():
         "stock_history.html",
         movements=movements
     )
+@app.route("/export-csv")
+def export_csv():
+    products = get_all_products()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow([
+        "ID",
+        "SKU",
+        "Name",
+        "Category",
+        "Price",
+        "Quantity",
+        "Minimum Stock"
+    ])
+
+    writer.writerows(products)
+
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": "attachment; filename=inventory.csv"
+        }
+    )
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True)
