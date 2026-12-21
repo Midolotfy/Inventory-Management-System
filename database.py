@@ -280,6 +280,9 @@ def migrate_database():
         ON products(sku)
     """)
 
+    # Make old SKUs uppercase. IGNORE skips a SKU if the uppercase one is taken.
+    cursor.execute("UPDATE OR IGNORE products SET sku = UPPER(TRIM(sku))")
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS stock_movements (
             id INTEGER PRIMARY KEY AUTOINCREMENT,

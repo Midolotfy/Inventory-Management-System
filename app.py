@@ -23,6 +23,34 @@ app.secret_key = "inventory-secret-key"
 init_db()
 migrate_database()
 
+MAX_NUMBER = 1000000
+
+
+# Used by both add and edit. Returns None if something is wrong.
+def read_product_form():
+    sku = request.form["sku"].strip().upper()
+    name = request.form["name"].strip()
+    category = request.form["category"].strip()
+
+    if not sku or not name or not category:
+        flash("SKU, name, and category cannot be empty.", "error")
+        return None
+
+    try:
+        price = float(request.form["price"])
+        quantity = int(request.form["quantity"])
+        min_stock = int(request.form["min_stock"])
+    except ValueError:
+        flash("Price, quantity, and minimum stock must be valid numbers.", "error")
+        return None
+
+    for number in (price, quantity, min_stock):
+        if not 0 <= number <= MAX_NUMBER:
+            flash("Price, quantity, and minimum stock must be between 0 and 1,000,000.", "error")
+            return None
+
+    return sku, name, category, price, quantity, min_stock
+
 
 @app.route("/")
 def home():
@@ -62,15 +90,13 @@ def home():
 
 @app.route("/add-product", methods=["POST"])
 def add_product_route():
-    sku = request.form["sku"]
-    name = request.form["name"]
-    category = request.form["category"]
-    price = request.form["price"]
-    quantity = request.form["quantity"]
-    min_stock = request.form["min_stock"]
+    product = read_product_form()
+
+    if product is None:
+        return redirect("/")
 
     try:
-        add_product(sku, name, category, price, quantity, min_stock)
+        add_product(*product)
         flash("Product added successfully!", "success")
 
     except sqlite3.IntegrityError as error:
@@ -90,7 +116,7 @@ def add_product_route():
 
 @app.route("/sell-product", methods=["POST"])
 def sell_product_route():
-    sku = request.form["sku"].strip()
+    sku = request.form["sku"].strip().upper()
     quantity = request.form["quantity"]
 
     try:
@@ -135,14 +161,16 @@ def edit_product_route(product_id):
 
 @app.route("/edit-product/<int:product_id>", methods=["POST"])
 def update_product_route(product_id):
-    sku = request.form["sku"]
-    name = request.form["name"]
-    category = request.form["category"]
-    price = request.form["price"]
-    quantity = request.form["quantity"]
-    min_stock = request.form["min_stock"]
+    product = read_product_form()
 
-    update_product(product_id, sku, name, category, price, quantity, min_stock)
+    if product is None:
+        return redirect("/")
+
+    try:
+        update_product(product_id, *product)
+
+    except sqlite3.IntegrityError:
+        flash("This SKU already exists. Please use a different SKU.", "error")
 
     return redirect("/")
 
@@ -162,4 +190,4 @@ def stock_history_route():
         movements=movements
     )
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True)
