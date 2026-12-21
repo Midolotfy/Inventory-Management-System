@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, render_template, request, redirect, flash 
+from flask import Flask, render_template, request, redirect, flash
 from database import (
     init_db,
     migrate_database,
@@ -9,6 +9,7 @@ from database import (
     get_product_by_id,
     update_product,
     search_products,
+    search_products_by_category,
     get_low_stock_products,
     get_all_categories,
     filter_products_by_category,
@@ -22,21 +23,30 @@ app.secret_key = "inventory-secret-key"
 init_db()
 migrate_database()
 
+
 @app.route("/")
 def home():
     search_term = request.args.get("search", "")
     selected_category = request.args.get("category", "")
     selected_sort = request.args.get("sort", "")
 
-    if selected_category:
-        products = filter_products_by_category(selected_category, selected_sort)
+    if search_term and selected_category:
+        products = search_products_by_category(
+            search_term, selected_category, selected_sort
+        )
+
+    elif selected_category:
+        products = filter_products_by_category(
+            selected_category, selected_sort
+        )
+
     elif search_term:
         products = search_products(search_term, selected_sort)
+
     else:
         products = get_all_products(selected_sort)
 
     categories = get_all_categories()
-
     inventory_summary = get_inventory_summary()
 
     return render_template(
@@ -48,6 +58,7 @@ def home():
         selected_sort=selected_sort,
         inventory_summary=inventory_summary
     )
+
 
 @app.route("/add-product", methods=["POST"])
 def add_product_route():
@@ -66,6 +77,7 @@ def add_product_route():
         flash("This SKU already exists. Please use a different SKU.", "error")
 
     return redirect("/")
+
 
 @app.route("/sell-product", methods=["POST"])
 def sell_product_route():
@@ -95,10 +107,12 @@ def sell_product_route():
 
     return redirect("/")
 
+
 @app.route("/delete-product/<int:product_id>", methods=["POST"])
 def delete_product_route(product_id):
     delete_product(product_id)
     return redirect("/")
+
 
 @app.route("/edit-product/<int:product_id>")
 def edit_product_route(product_id):
@@ -124,11 +138,11 @@ def update_product_route(product_id):
     return redirect("/")
 
 
-
 @app.route("/low-stock")
 def low_stock_route():
     products = get_low_stock_products()
     return render_template("low_stock.html", products=products)
+
 
 @app.route("/stock-history")
 def stock_history_route():
@@ -138,3 +152,5 @@ def stock_history_route():
         "stock_history.html",
         movements=movements
     )
+if __name__ == "__main__":
+    app.run(debug=True)

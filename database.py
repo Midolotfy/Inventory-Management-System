@@ -1,5 +1,7 @@
+
 import sqlite3
 from datetime import datetime
+
 
 def init_db():
     connection = sqlite3.connect("inventory.db")
@@ -35,9 +37,9 @@ def get_connection():
     connection = sqlite3.connect("inventory.db")
     return connection
 
+
 def get_all_products(sort_option=""):
     connection = get_connection()
-
     cursor = connection.cursor()
 
     cursor.execute("""
@@ -46,10 +48,10 @@ def get_all_products(sort_option=""):
     ORDER BY """ + get_order_by(sort_option))
 
     products = cursor.fetchall()
-
     connection.close()
 
     return products
+
 
 def add_product(sku, name, category, price, quantity, min_stock):
     connection = get_connection()
@@ -92,6 +94,7 @@ def add_product(sku, name, category, price, quantity, min_stock):
 
     finally:
         connection.close()
+
 
 def update_product(product_id, sku, name, category, price, quantity, min_stock):
     connection = get_connection()
@@ -195,6 +198,7 @@ def search_products(search_term, sort_option=""):
 
     return products
 
+
 def get_low_stock_products():
     connection = get_connection()
     cursor = connection.cursor()
@@ -211,6 +215,7 @@ def get_low_stock_products():
 
     return products
 
+
 def get_product_by_id(product_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -225,6 +230,7 @@ def get_product_by_id(product_id):
     connection.close()
 
     return product
+
 
 def get_inventory_summary():
     connection = get_connection()
@@ -243,6 +249,7 @@ def get_inventory_summary():
 
     return summary
 
+
 def migrate_database():
     connection = get_connection()
     cursor = connection.cursor()
@@ -257,7 +264,6 @@ def migrate_database():
         """)
 
         cursor.execute("SELECT id FROM products")
-
         products = cursor.fetchall()
 
         for product in products:
@@ -273,6 +279,7 @@ def migrate_database():
         CREATE UNIQUE INDEX IF NOT EXISTS idx_products_sku
         ON products(sku)
     """)
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS stock_movements (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -289,8 +296,10 @@ def migrate_database():
             movement_date TEXT NOT NULL
         )
     """)
+
     connection.commit()
     connection.close()
+
 
 def get_all_categories():
     connection = get_connection()
@@ -307,6 +316,7 @@ def get_all_categories():
 
     return categories
 
+
 def filter_products_by_category(category, sort_option=""):
     connection = get_connection()
     cursor = connection.cursor()
@@ -321,6 +331,29 @@ def filter_products_by_category(category, sort_option=""):
     connection.close()
 
     return products
+
+
+def search_products_by_category(search_term, category, sort_option=""):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT id, sku, name, category, price, quantity, min_stock
+        FROM products
+        WHERE (sku LIKE ? OR name LIKE ? OR category LIKE ?)
+        AND category = ?
+        ORDER BY """ + get_order_by(sort_option), (
+        '%' + search_term + '%',
+        '%' + search_term + '%',
+        '%' + search_term + '%',
+        category
+    ))
+
+    products = cursor.fetchall()
+    connection.close()
+
+    return products
+
 
 def sell_product(sku, quantity):
     connection = get_connection()
@@ -379,6 +412,7 @@ def sell_product(sku, quantity):
     finally:
         connection.close()
 
+
 def get_stock_movements():
     connection = get_connection()
     cursor = connection.cursor()
@@ -396,7 +430,6 @@ def get_stock_movements():
     """)
 
     movements = cursor.fetchall()
-
     connection.close()
 
     return movements
