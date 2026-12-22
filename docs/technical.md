@@ -9,6 +9,7 @@ This document explains how our Inventory Management System is built.
 - **HTML and CSS:** the pages and their design
 - **pytest:** tests the code
 - **GitHub Actions:** runs the tests automatically
+- **PythonAnywhere:** hosts the website
 
 ## 2. How to run it
 
@@ -91,9 +92,22 @@ Our code uses functions, not classes, so this diagram shows the two Python files
 | `/sell-product` | Sells a product |
 | `/low-stock` | Shows low stock products |
 | `/stock-history` | Shows the stock history |
+| `/export-csv` | Downloads all products as a CSV file |
 
 ## 7. Testing
 
 Run the tests with `python -m pytest`.
 
 The tests use a temporary database, so they do not change the real data. GitHub Actions also runs them on every pull request and every push to `main`.
+
+## 8. Deployment
+
+The website runs on PythonAnywhere: https://molotfy73.pythonanywhere.com/
+
+To update it after a change is merged into `main`:
+
+1. Open a Bash console on PythonAnywhere.
+2. Run `cd ~/Inventory-Management-System` and then `git pull`.
+3. Click Reload on the Web tab.
+
+The live database is not on GitHub, so updating the website does not change its products.
