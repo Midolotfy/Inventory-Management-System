@@ -12,6 +12,7 @@ Deployed website link: https://molotfy73.pythonanywhere.com/
 - See which products are low on stock
 - See the history of stock changes
 - See the total number of products, units and inventory value
+- Download all products as a CSV file
 
 ## How to run it
 
@@ -52,6 +53,10 @@ To run the tests, use `python -m pytest`.
 ## Built with
 
 Python, Flask, SQLite, HTML and CSS.
+
+## Deployment
+
+The website is hosted on PythonAnywhere. GitHub Actions runs the tests on every pull request and every push to `main`.
 
 ## Documents
 

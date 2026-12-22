@@ -47,6 +47,10 @@ These are the things the user can do.
 15. The low stock page shows products that are at or below their minimum stock.
 16. The history page shows stock added, stock removed and sales, with the date and time.
 
+**Export**
+
+17. The user can download all products as a CSV file.
+
 ## 3. Non-functional requirements
 
 These describe how the system should work.
@@ -98,3 +102,8 @@ These describe how the system should work.
 
 1. The user opens the Low Stock or Stock History page.
 2. The system shows the low stock products or the list of stock changes.
+
+**Export products**
+
+1. The user clicks Export CSV on the dashboard.
+2. The system downloads a file called `inventory.csv` with all the products.
