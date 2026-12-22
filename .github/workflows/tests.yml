@@ -9,9 +9,30 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python -m pip install -r requirements.txt
-      - run: python -m pytest
+      
+uses: actions/checkout@v4
+uses: actions/setup-python@v5
+    with:
+      python-version: "3.12"
+run: python -m pip install -r requirements.txt
+run: python -m pytest
+
+  
+  deploy:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      
+uses: actions/checkout@v4
+name: Upload the files and reload the website
+    env:
+      TOKEN: ${{ secrets.PYTHONANYWHERE_TOKEN }}
+      API: https://www.pythonanywhere.com/api/v0/user/molotfy73
+    run: |
+      for file in .py schema.sql requirements.txt templates/ static/*; do
+        echo "Uploading $file"
+        curl -sS --fail -H "Authorization: Token $TOKEN" -F "content=@$file" "$API/files/path/home/molotfy73/Inventory-Management-System/$file"
+      done
+      curl -sS --fail -X POST -H "Authorization: Token $TOKEN" "$API/webapps/molotfy73.pythonanywhere.com/reload/"
+
